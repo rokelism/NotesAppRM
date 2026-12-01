@@ -6,6 +6,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import android.content.SharedPreferences;
 
 public class AddNoteActivity extends AppCompatActivity {
 
@@ -32,13 +33,29 @@ public class AddNoteActivity extends AppCompatActivity {
         String name = txtName.getText().toString().trim();
         String content = txtContent.getText().toString().trim();
 
-        if (name.isEmpty() || content.isEmpty()) {
-            Toast.makeText(this, "Užpildykite visus laukus",
-                    Toast.LENGTH_SHORT).show();
+        if (name.isEmpty()) {
+            txtName.setError("Įveskite pavadinimą");
             return;
         }
 
-        Toast.makeText(this, "Duomenys įvesti teisingai",
+        if (content.isEmpty()) {
+            txtContent.setError("Įveskite turinį");
+            return;
+        }
+
+        SharedPreferences preferences = getSharedPreferences("Notes", MODE_PRIVATE);
+
+        if (preferences.contains(name)) {
+            txtName.setError("Toks užrašas jau egzistuoja");
+            return;
+        }
+
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putString(name, content);
+        editor.apply();
+
+        Toast.makeText(this, "Užrašas išsaugotas",
                 Toast.LENGTH_SHORT).show();
-    }
-}
+
+        finish();
+    }}
