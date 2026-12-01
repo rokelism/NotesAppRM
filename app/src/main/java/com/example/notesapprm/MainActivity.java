@@ -13,14 +13,42 @@ import java.util.ArrayList;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
-
+    ListView listNotes;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         Log.d("MainActivity", "onCreate");
-    }
 
+        listNotes = findViewById(R.id.listNotes);
+    }
+    private void loadNotes() {
+        Log.d("MainActivity", "loadNotes");
+
+        SharedPreferences preferences = getSharedPreferences("Notes", MODE_PRIVATE);
+
+        Map<String, ?> savedNotes = preferences.getAll();
+
+        ArrayList<String> notes = new ArrayList<>();
+
+        for (String name : savedNotes.keySet()) {
+            String content = preferences.getString(name, "");
+
+            notes.add(name + "\n" + content);
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_list_item_1, notes);
+
+        listNotes.setAdapter(adapter);
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d("MainActivity", "onResume");
+
+        loadNotes();
+    }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         Log.d("MainActivity", "onCreateOptionsMenu");
@@ -43,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             return true;
         }
+
 
         return super.onOptionsItemSelected(item);
     }
